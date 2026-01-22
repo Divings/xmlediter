@@ -1,5 +1,6 @@
 import sys
 import xml.etree.ElementTree as ET
+import subprocess
 
 XML_PATH = "bot_config.xml"
 
@@ -11,6 +12,22 @@ def load_xml():
         print("❌ bot_config.xml が見つかりません")
         sys.exit(1)
 
+def ask_restart():
+    try:
+        ans = input("🔁 サービスを再起動しますか？ [y/N]: ").strip().lower()
+        if ans in ("y", "yes"):
+            print("▶ 再起動スクリプトを実行します...")
+            subprocess.run(
+                ["/opt/tools/Restart.sh"],
+                check=True
+            )
+            print("✅ 再起動完了")
+        else:
+            print("ℹ 再起動はスキップしました")
+    except subprocess.CalledProcessError:
+        print("❌ 再起動スクリプトの実行に失敗しました")
+    except KeyboardInterrupt:
+        print("\n⏹ 中断されました")
 
 def view_configs(tree):
     root = tree.getroot()
@@ -90,7 +107,7 @@ def main():
 
     if update_config(tree, key, value):
         tree.write(XML_PATH, encoding="utf-8", xml_declaration=True)
-
+        ask_restart()
 
 if __name__ == "__main__":
     main()
